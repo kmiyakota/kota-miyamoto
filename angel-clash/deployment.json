@@ -1,10 +1,10 @@
 {
   "app": "ANGEL CLASH",
-  "version": "9.17",
-  "deploymentMarker": "ANGEL-CLASH-V9.17-SUNO-VOCAL-20261109",
+  "version": "9.18",
+  "deploymentMarker": "ANGEL-CLASH-V9.18-PAGES-BUNDLE-20261208",
   "sourceBranch": "queue",
-  "sourceRevision": "175750634cd4a39ea78c32cf82def24df723261a",
-  "updatedAt": "2026-11-09",
+  "sourceRevision": "d1eac44055008d60455d6798026fdaec9de7d01c",
+  "updatedAt": "2026-12-08",
   "highDefinitionCombat": {
     "characters": [
       "ito",
@@ -15,7 +15,7 @@
     "atlas": "1600x1200",
     "posesPerCharacter": 12
   },
-  "status": "Both MP3 files confirmed READY on Wix CDN; game code updated on queue; Cloudflare HTML deployment not independently verified",
+  "status": "Pages bundle deployed on queue: atlases, stage boards, HD art, battle BGM and 4-person title art served as local assets; title BGM Wix URL returns 403 so WebAudio fallback remains (Producer approved 2026-12-08). Public URL verification in progress.",
   "fix": {
     "character": "akari",
     "scope": "12 combat poses regenerated from natural-face reference",
@@ -34,11 +34,12 @@
       "url": "https://music.wixstatic.com/mp3/c3c31e_0bd90bedb4e540bb9e943eb4a3e241be.mp3",
       "durationSeconds": 45.624,
       "bytes": 1051678,
-      "ready": true
+      "ready": false,
+      "note": "Wix CDN returns 403 as of 2026-12-08; WebAudio fallback in use"
     },
     "battle": {
       "uploadedName": "FLY INTO THE LIGHT.mp3",
-      "url": "https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3",
+      "url": "assets/music/battle.mp3",
       "durationSeconds": 48.792,
       "bytes": 1119550,
       "ready": true,
@@ -48,11 +49,21 @@
         "city",
         "crystal",
         "eclipse"
-      ]
+      ],
+      "bundledLocal": true
     },
     "transitions": "HTMLAudioElement.play after user interaction; loop enabled; WebAudio fallback",
     "otherScenes": "Existing synthesized select, victory and ending themes",
     "voice": "System TTS disabled, no external recordings yet",
     "automatedTests": "angel-clash/tests/audio-smoke.test.cjs"
+  },
+  "assets": {
+    "atlases": "assets/test/{ito-v2,akari-v3,tamaki-v2,nox-v2}.webp",
+    "stageBoards": "assets/boards/stage{0..4}.jpg",
+    "hdArt": "assets/hd/{ito,akari,tamaki,nox}.png",
+    "titleArt": "assets/title/title-4person.webp",
+    "externalRefsRemaining": [
+      "title BGM (music.wixstatic, 403 fallback)"
+    ]
   }
 }
