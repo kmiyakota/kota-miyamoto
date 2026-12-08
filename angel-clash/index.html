@@ -5,6 +5,7 @@
 #touch{display:none;position:absolute;left:0;right:0;bottom:4.5%;height:38%;pointer-events:none;justify-content:space-between;align-items:end;padding:0 max(1%,var(--safe-left)) 0 max(1%,var(--safe-right));gap:1vw}
 #touch.active{display:flex}
 #touch .pad{width:27%;height:92%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;pointer-events:auto}
+#touch,#touch *,#touch-actions,#touch-actions *,#game,#notice{-webkit-user-select:none!important;-webkit-touch-callout:none!important;user-select:none!important}
 #touch button{user-select:none;touch-action:none;color:#fff;cursor:pointer;outline:none;text-shadow:0 2px 6px #150820;font-weight:900;font-family:Arial,sans-serif;pointer-events:auto;background:linear-gradient(145deg,#704785ab,#301549d0);border:2px solid #f5d0f8a1;border-radius:12px;box-shadow:0 2px 15px #1a0729a8;min-width:0;min-height:0;padding:1px;font-size:clamp(10px,1.5vw,19px)}
 #touch button.is-down,#touch button:active{background:linear-gradient(145deg,#ed86d2,#904ac9);transform:scale(.95);border-color:#fff6c1}
 #touch .pad button[data-key=up]{grid-column:2;grid-row:1}
@@ -53,6 +54,11 @@ body.touch-classic #touch .assist-buttons{display:none}
 #touch .assist-buttons button[data-key=assist-h]{background:linear-gradient(145deg,#efc07b65,#ab6f876e)}
 #touch .assist-buttons button[data-key=assist-s]{background:linear-gradient(145deg,#a489f375,#583ca479)}
 #touch button{backdrop-filter:blur(1px)}
+/* exp2 fix 2026-12-01: keep touch clusters inside the frame (no spill past edges / home-indicator zone) */
+#touch .pad{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+#touch .buttons{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+@media (max-height:440px){#touch{bottom:calc(3% + env(safe-area-inset-bottom,0px))}#touch .pad{height:84%}#touch .assist-buttons{height:80%}#touch .buttons{height:72%}}
+@media (orientation:portrait) and (pointer:coarse){#touch .buttons{width:36%}#touch .assist-buttons{width:32%}}
 /* v6 launch overlay and orientation helper */
 #boot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;
 background:radial-gradient(circle at 50% 40%,#613078 0%,#211038 55%,#100720 100%);
@@ -149,11 +155,11 @@ const COSTUME_SOURCES=Object.freeze({});
 // portraits. These 920x552 compressed strips contain all 4 characters.
 // 873 KB total versus 14+ MB for five original boards; load only the current stage.
 const STAGE_BOARD_URLS=Object.freeze([
- 'https://static.wixstatic.com/media/c3c31e_97cc144b331546bb81f5ff482a64b457~mv2.jpg',
- 'https://static.wixstatic.com/media/c3c31e_579ffacb11e94b9682e7ba4cefdf8ae0~mv2.jpg',
- 'https://static.wixstatic.com/media/c3c31e_312212b0cb4e4096b1a08baf8978a04a~mv2.jpg',
- 'https://static.wixstatic.com/media/c3c31e_92623cd205bc41e388693fb465fd1792~mv2.jpg',
- 'https://static.wixstatic.com/media/c3c31e_e76e2130653e4b65be484a91fa3b8611~mv2.jpg'
+ 'assets/boards/stage0.jpg',
+ 'assets/boards/stage1.jpg',
+ 'assets/boards/stage2.jpg',
+ 'assets/boards/stage3.jpg',
+ 'assets/boards/stage4.jpg'
 ]);
 const STAGE_BOARD_CROPS=Object.freeze({
  ito:[38,15,234,441], akari:[276,8,196,434],
@@ -271,10 +277,10 @@ const images={};
 // Approved 2026-11-05 HD fighting-game character art, hosted in the creator's own Wix Media Manager.
 // These optional assets never block gameplay or replace the existing multi-frame combat atlas.
 const HD_ART_URLS=Object.freeze({
- ito:'https://static.wixstatic.com/media/c3c31e_dcebe7f2ec744e9fb19386b784ed141f~mv2.png',
- akari:'https://static.wixstatic.com/media/c3c31e_4a698c55a32d4dcb975688eb714d5a5b~mv2.png',
- tamaki:'https://static.wixstatic.com/media/c3c31e_b13604155e09477e95ca15029ec177f9~mv2.png',
- nox:'https://static.wixstatic.com/media/c3c31e_217a23f143e04b08803d81317f80f876~mv2.png'
+ ito:'assets/hd/ito.png',
+ akari:'assets/hd/akari.png',
+ tamaki:'assets/hd/tamaki.png',
+ nox:'assets/hd/nox.png'
 });
 function loadOptionalArt(name,url){
  const im=new Image();im.decoding='async';images[name]=im;
@@ -309,10 +315,10 @@ for(const [id,url] of Object.entries(HD_ART_URLS))loadOptionalArt(id+'HD',url);
 // Since the new alpha edges were processed once offline, do NOT run in-browser
 // alpha cleanup on AKARI again: use the approved atlas pixels as delivered.
 const FIGHT9_URLS=Object.freeze({
- ito:'https://static.wixstatic.com/media/c3c31e_f84c2687cabd4c6e93fc0849d6d7e912~mv2.webp',
- akari:'https://static.wixstatic.com/media/c3c31e_465e674d2bf2438ba00e9073377bfdb9~mv2.webp',
- tamaki:'https://static.wixstatic.com/media/c3c31e_7325a9b9a4cf463c998b729f7ab9dbe1~mv2.webp',
- nox:'https://static.wixstatic.com/media/c3c31e_7a96f82aa5634f8d9e1e2ffc768520d7~mv2.webp'
+ ito:'assets/test/ito-v2.webp',
+ akari:'assets/test/akari-v3.webp',
+ tamaki:'assets/test/tamaki-v2.webp',
+ nox:'assets/test/nox-v2.webp'
 });
 let useHDCombat=true;
 for(const [id,url] of Object.entries(FIGHT9_URLS))loadOptionalArt(id+'Fight9',url);
@@ -441,6 +447,7 @@ function loadImage(name,path){
 }
 setTimeout(()=>{if(boot&&!boot.classList.contains('done')){console.warn('ANGEL CLASH: slow image load, displaying fallback');boot.classList.add('done')}},18000);
 loadImage('arcadeLogo','assets/logo/angel-clash-logo.webp');
+loadImage('titleArt','assets/title/title-4person.webp');
 loadImage('noxBoss','assets/sprites/nox-boss.webp');
 for(const id of IDS.slice(0,3))loadImage(id,`assets/sprites/${id}-v5.webp`);
 loadImage('itoAction','assets/sprites/ito-cinematic.webp');
@@ -471,11 +478,11 @@ const MUSIC_THEMES=Object.freeze({
 // synthesized background music until the creator supplies more recordings.
 const MUSIC_EXTERNAL_FILES=Object.freeze({
  title:'https://music.wixstatic.com/mp3/c3c31e_0bd90bedb4e540bb9e943eb4a3e241be.mp3',
- sakura:'https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3',
- sea:'https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3',
- city:'https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3',
- crystal:'https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3',
- eclipse:'https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3'
+ sakura:'assets/music/battle.mp3',
+ sea:'assets/music/battle.mp3',
+ city:'assets/music/battle.mp3',
+ crystal:'assets/music/battle.mp3',
+ eclipse:'assets/music/battle.mp3'
 });
 let audio=null,liveTrack=null,trackName='',musicMaster=null,musicNoise=null,musicStep=0,musicClock=0,notesScheduled=0,lastSound=0;
 let musicGestureUnlocked=false,musicActiveName='',musicFileStatus='idle',musicFileError='';
@@ -687,6 +694,8 @@ touchModeButton?.addEventListener('pointerdown',e=>{e.preventDefault();settings.
 touchPauseButton?.addEventListener('pointerdown',e=>{e.preventDefault();touchPausePressed=true;audioReady()});
 touchStageButton?.addEventListener('pointerdown',e=>{e.preventDefault();cycleTrainingStage();audioReady()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#shell'))e.preventDefault()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>{if(e.target.closest('#shell'))e.preventDefault()},{passive:false});
 for(const b of document.querySelectorAll('#touch [data-key]')){
  const k=b.dataset.key;const inputKey=({'assist-p':'lp','assist-k':'lk','assist-h':'hp','assist-s':'special'})[k]||k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();audioReady();virtual[inputKey]=true;touchTapped.add(inputKey);b.classList.add('is-down');try{b.setPointerCapture(e.pointerId)}catch{}});
@@ -712,13 +721,13 @@ function readControls(){for(let p=0;p<2;p++){
   const display=inputDisplays[p];if(h.length&&(display.length===0||display[display.length-1].stamp!==h[h.length-1].t))display.push({stamp:h[h.length-1].t,display:dirIcon(x,y)});while(display.length>10)display.shift();
  }}
 function dirIcon(x,y){return ({'0,0':'·','0,1':'↑','0,-1':'↓','-1,0':'←','1,0':'→','1,1':'↗','-1,1':'↖','1,-1':'↘','-1,-1':'↙'})[x+','+y]||'·'}
-function command(p,face,seq){const h=history[p].filter(t=>tick-t.t<=24);let i=seq.length-1;
+function command(p,face,seq){const h=history[p].filter(t=>tick-t.t<=40);let i=seq.length-1;
  for(let j=h.length-1;j>=0&&i>=0;j--){if(seq[i](h[j].x*face,h[j].y))i--}return i<0;}
 const DOWN=(x,y)=>y===-1,FORWARD=(x,y)=>x===1,DIAG=(x,y)=>x===1&&y===-1,BACK=(x,y)=>x===-1,BACKDIAG=(x,y)=>x===-1&&y===-1;
-function isQCF(p,d){return command(p,d,[DOWN,DIAG,FORWARD])}
-function isQCB(p,d){return command(p,d,[DOWN,BACKDIAG,BACK])}
-function isDP(p,d){return command(p,d,[FORWARD,DOWN,DIAG])}
-function isDoubleQCF(p,d){return command(p,d,[DOWN,DIAG,FORWARD,DOWN,DIAG,FORWARD])}
+function isQCF(p,d){return command(p,d,[DOWN,DIAG,FORWARD])||command(p,d,[DOWN,FORWARD])}
+function isQCB(p,d){return command(p,d,[DOWN,BACKDIAG,BACK])||command(p,d,[DOWN,BACK])}
+function isDP(p,d){return command(p,d,[FORWARD,DOWN,DIAG])||command(p,d,[FORWARD,DOWN,FORWARD])}
+function isDoubleQCF(p,d){return command(p,d,[DOWN,DIAG,FORWARD,DOWN,DIAG,FORWARD])||command(p,d,[DOWN,FORWARD,DOWN,FORWARD])}
 /* v7: artwork-preserving secondary-motion rig. Never touches collisions. */
 const MOTION_BANDS=typeof window.matchMedia==='function'&&window.matchMedia('(pointer:coarse)').matches?12:16;
 function newVisualRig(x){return {prevX:x,prevY:FLOOR,prevAnim:0,walk:0,crouch:0,air:0,land:0,wasGrounded:true,speed:0,lean:0,poseFrom:1,poseTo:1,poseBlend:1};}
@@ -857,7 +866,7 @@ function bufferInputs(f,p){
  for(const k of BUTTONS)if(btn(p,k))tokens.push(k);
  for(const k of tokens){if(k.endsWith('k')){f.kickTaps.push(tick);f.kickTaps=f.kickTaps.filter(n=>tick-n<=27)}
   f.inputBuffer.push({k,t:tick});}
- f.inputBuffer=f.inputBuffer.filter(q=>tick-q.t<=7);
+ f.inputBuffer=f.inputBuffer.filter(q=>tick-q.t<=12);
  if(f.inputBuffer.length>12)f.inputBuffer.splice(0,f.inputBuffer.length-12);
 }
 function consumeBufferedAttack(f,p,onlyCancel=false){
@@ -1645,7 +1654,10 @@ function titleScreen(){
  const bg=g.createLinearGradient(0,172,0,630);bg.addColorStop(0,'#35144d');bg.addColorStop(1,'#120826');
  g.save();g.shadowBlur=27;g.shadowColor='#d678e7';roundRect(96,188,1088,411,21,bg);g.restore();
  g.save();g.beginPath();g.roundRect(106,200,1068,389,14);g.clip();
- ['ito','akari','tamaki','nox'].forEach((id,i)=>portrait(id,106+i*267,200,267,389));
+ // Adopted 4-person title art, cover-drawn into the frame (crop only, never stretched).
+ const ta=images.titleArt;
+ if(ta?.naturalWidth){const fw=1068,fh=389,s=Math.max(fw/ta.naturalWidth,fh/ta.naturalHeight),dw=ta.naturalWidth*s,dh=ta.naturalHeight*s;g.drawImage(ta,106+(fw-dw)/2,200+(fh-dh)/2,dw,dh);}
+ else ['ito','akari','tamaki','nox'].forEach((id,i)=>portrait(id,106+i*267,200,267,389));
  const vign=g.createLinearGradient(0,330,0,620);vign.addColorStop(0,'#160b2600');vign.addColorStop(1,'#140827dc');rect(106,330,1068,260,vign);
  g.restore();strokeRect(97,187,1088,411,'#ffb4e7',3);strokeRect(105,195,1072,395,'#fff3d8',1);
  for(const xx of [105,1175])for(const yy of [195,590])sparkle(xx,yy,8,'#ffdda7');
