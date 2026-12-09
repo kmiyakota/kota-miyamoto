@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const js=src.match(/<script>([\s\S]*?)<\/script>/)?.[1];assert.ok(js);new vm.Script(js);
 const TITLE='https://music.wixstatic.com/mp3/c3c31e_0bd90bedb4e540bb9e943eb4a3e241be.mp3';
-const BATTLE='https://music.wixstatic.com/mp3/c3c31e_ffb5c8da41fd4b36a342916385be0846.mp3';
+const BATTLE='assets/music/battle.mp3';
 const media=[],events={},voiceUtterances=[],stats={oscillators:0,noiseSources:0};
 let ac=null,frame=()=>{};
 const param=()=>({value:1,setValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}});
