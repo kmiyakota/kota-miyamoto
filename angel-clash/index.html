@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#160d30"><meta name="description" content="ANGEL CLASH — ITO、AKARI、TAMAKIが戦うオリジナル2Dアーケード対戦格闘ゲーム"><title>ANGEL CLASH v9.19 — Pages Bundle</title><style>:root{color-scheme:dark;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#160d30"><meta name="description" content="ANGEL CLASH — ITO、AKARI、TAMAKIが戦うオリジナル2Dアーケード対戦格闘ゲーム"><title>ANGEL CLASH v9.20 — Pages Bundle</title><style>:root{color-scheme:dark;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100721;font-family:Georgia,serif;touch-action:none}body{display:flex;align-items:center;justify-content:center}
 #shell{position:relative;width:min(100vw,177.77778dvh);height:auto;aspect-ratio:16 / 9;max-width:100vw;max-height:100dvh;overflow:hidden;background:#110625;box-shadow:0 0 80px #a34eda5c;isolation:isolate}
 #game{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;touch-action:none;user-select:none}
@@ -248,7 +248,7 @@ const MOVE={
  lk:{startup:5,active:3,recovery:10,damage:39,reach:94,stun:17,block:11,knock:8,level:'low',gain:8},
  mk:{startup:8,active:4,recovery:16,damage:67,reach:132,stun:21,block:14,knock:18,level:'low',gain:11},
  hk:{startup:11,active:5,recovery:21,damage:105,reach:160,stun:27,block:17,knock:32,level:'high',gain:14},
- pulse:{startup:14,active:1,recovery:32,damage:86,reach:0,stun:24,block:18,knock:26,level:'mid',gain:13},
+ pulse:{startup:14,active:1,recovery:32,damage:86,reach:0,stun:24,block:18,knock:26,level:'mid',gain:7},
  riser:{startup:5,active:12,recovery:26,damage:122,reach:139,stun:30,block:21,knock:43,level:'mid',gain:17},
  rush:{startup:9,active:12,recovery:24,damage:117,reach:142,stun:27,block:19,knock:40,level:'mid',gain:15},
  super:{startup:9,active:1,recovery:36,damage:245,reach:0,stun:35,block:25,knock:55,level:'mid',gain:0},
@@ -925,6 +925,7 @@ function defenderBlocks(a,b,move){const c=pads[b.side],back=(b.face===1?c.left:c
  return true;
 }
 function hitTarget(a,b,move,projectile=false){if(b.inv>0||scene!=='fight'||endDelay>0)return false;
+ if(projectile&&b.rushArmor){effectBurst(b.x,b.y-185,'#cfe8ff',14,.8);sound('block');return true;}
  if(move.level!=='throw'&&b.parry>0&&b.stun<=0&&b.blockstun<=0&&b.onGround){
   b.parry=0;b.meter=clamp(b.meter+18,0,100);b.guard=clamp(b.guard+15,0,100);
   a.hitstop=max(a.hitstop,10);b.hitstop=max(b.hitstop,7);a.dx=-a.face*5;
@@ -1001,20 +1002,22 @@ function cpuInput(f){
  const o=fighters[0],c=pads[1],distance=Math.abs(o.x-f.x),level=settings.difficulty;
  const aggressive=f.id==='akari',zoning=f.id==='ito'||f.id==='nox',spacing=f.id==='tamaki';
  for(const k of ['left','right','up','down',...BUTTONS,'sp','special'])c[k]=false;
- f.aiTick=max(0,f.aiTick-1);f.antiShotCool=max(0,(f.antiShotCool||0)-1);
+ f.aiTick=max(0,f.aiTick-1);f.antiShotCool=max(0,(f.antiShotCool||0)-1);if(f.moveName!=='rush')f.rushArmor=false;
  const approach=f.face===1?'right':'left',retreat=f.face===1?'left':'right';
  // Intention-driven AI: plans really execute instead of being discarded before action.
- // Anti-projectile reaction (v9.19, adjustment 3): may interrupt locomotion plans,
+ // Anti-projectile reaction (v9.19 adjustment 3, v9.20 rush entry): may interrupt locomotion plans,
  // never a committed action. No reaction to shots arriving in under 18f;
  // 45-60f cooldown after a reaction so the next shot can punish the reaction.
  const incoming=projectiles.find(pr=>pr.owner===0&&!pr.hit&&Math.sign(pr.dx)===(f.x>pr.x?1:-1)&&Math.abs(f.x-pr.x)/Math.abs(pr.dx)>=18);
+ let minTti=Infinity;
+ for(const pr of projectiles){if(pr.owner===0&&!pr.hit&&Math.sign(pr.dx)===(f.x>pr.x?1:-1))minTti=Math.min(minTti,Math.abs(f.x-pr.x)/Math.abs(pr.dx));}
  // Spam tracking: remember when fresh player projectiles appear.
  const anyProj=projectiles.some(pr=>pr.owner===0&&!pr.hit);
  if(anyProj&&!f.wasProj){(f.pulseTimes??=[]).push(tick);}
  f.wasProj=anyProj;
  if(f.pulseTimes)f.pulseTimes=f.pulseTimes.filter(t=>tick-t<150);
- const spamming=(f.pulseTimes?.length||0)>=2;
- const interruptible=['approach','dash','retreat','wait',undefined].includes(f.aiPlan?.type)||(['projectile','attack','special'].includes(f.aiPlan?.type)&&!f.aiPlan.done);
+ const spamming=(f.pulseTimes?.length||0)>=3;
+ const interruptible=['approach','dash','retreat','wait',undefined].includes(f.aiPlan?.type)||(['projectile','attack','special','rush'].includes(f.aiPlan?.type)&&!f.aiPlan.done);
  // Close-range pulse startup: block it, then punish during recovery.
  if(o.act==='attack'&&o.moveName==='pulse'&&o.moveFrame<o.move.startup&&distance<260&&f.antiShotCool<=0&&f.onGround&&f.stun===0&&f.blockstun===0&&!hasAttack(f)&&interruptible){
   f.antiShotCool=24;
@@ -1024,22 +1027,22 @@ function cpuInput(f){
   const tti=Math.abs(f.x-incoming.x)/Math.abs(incoming.dx),rr=Math.random();
   const plan={type:'approach',n:8,fireAt:3,done:false};
   if(rr<.10){plan.type='approach';plan.n=8;f.antiShotCool=45+Math.floor(rand(0,16));}
-  else if(rr<.45){plan.type='guardWait';plan.n=Math.ceil(Math.abs(f.x-incoming.x)/(Math.abs(incoming.dx)+f.c.speed))+8;plan.after='approach';f.antiShotCool=20+Math.floor(rand(0,9));}
+  else if(rr<.45){plan.type='guardWait';plan.n=Math.ceil(Math.abs(f.x-incoming.x)/(Math.abs(incoming.dx)+f.c.speed))+8;plan.after='rush';f.antiShotCool=20+Math.floor(rand(0,9));}
   else if(rr<.65){plan.type='jumpin';plan.n=8;plan.after='approach';f.antiShotCool=45+Math.floor(rand(0,16));}
-  else{plan.type='projectile';plan.n=6;plan.fireAt=5;plan.after='approach';f.antiShotCool=45+Math.floor(rand(0,16));}
+  else{plan.type='projectile';plan.n=6;plan.fireAt=5;plan.after='rush';f.antiShotCool=45+Math.floor(rand(0,16));}
   f.aiPlan=plan;
  }
  if(!f.aiPlan?.type||f.aiPlan.n<=0){
   const r=Math.random(),plan={type:'approach',n:7+Math.floor(rand(0,12)),fireAt:3,done:false};
-  if(f.aiPlan?.after){plan.type=f.aiPlan.after;plan.n=24+Math.floor(rand(0,11));f.aiPlan=plan;}
+  if(f.aiPlan?.after){plan.type=f.aiPlan.after;plan.n=plan.type==='attack'?12:plan.type==='guardPunish'?20:plan.type==='rush'?70:24+Math.floor(rand(0,11));if(plan.type==='attack')plan.fireAt=11;if(plan.type==='rush'){plan.fireAt=69;plan.after='guardPunish';}f.aiPlan=plan;}
   else{
   if(o.act==='attack'&&distance<190&&r<(.20+level*.22)){
    plan.type=o.move?.level==='low'?'crouchGuard':'guard';plan.n=10+level*6;
   }else if(!o.onGround&&distance<190&&r<(.30+level*.18)){
    plan.type='riser';plan.n=9;
   }else if(o.stun>0&&distance<110){plan.type='attack';plan.n=8;}
-  else if(distance>350){if(spamming){plan.type=r<.55?'approach':r<.80?'jumpin':'guard';plan.n=plan.type==='guard'?14:16+Math.floor(rand(0,10));}else{plan.type=r<(aggressive?.62:.47)?'approach':r<(zoning?.90:.74)?'projectile':'jumpin';plan.n=12+Math.floor(rand(0,13));}}
-  else if(distance>190){if(spamming){plan.type=r<.50?'approach':r<.75?'jumpin':r<.90?'guard':'dash';plan.n=plan.type==='guard'?12:14+Math.floor(rand(0,10));}else{plan.type=r<(aggressive?.47:.30)?'dash':r<(zoning?.78:.58)?'projectile':r<.84?'jumpin':'approach';plan.n=9+Math.floor(rand(0,15));}}
+  else if(distance>350){if(spamming){plan.type=r<.45?'approach':r<.70?'jumpin':r<.85?'guard':'rush';plan.n=plan.type==='guard'?14:plan.type==='rush'?70:16+Math.floor(rand(0,10));if(plan.type==='rush'){plan.fireAt=69;plan.after='guardPunish';}}else{plan.type=r<(aggressive?.62:.47)?'approach':r<(zoning?.90:.74)?'projectile':'jumpin';plan.n=12+Math.floor(rand(0,13));}}
+  else if(distance>190){if(spamming){plan.type=r<.35?'rush':r<.60?'approach':r<.80?'jumpin':'guard';plan.n=plan.type==='guard'?12:plan.type==='rush'?70:14+Math.floor(rand(0,10));if(plan.type==='rush'){plan.fireAt=69;plan.after='guardPunish';}}else{plan.type=r<(aggressive?.47:.30)?'dash':r<(zoning?.78:.58)?'projectile':r<.84?'jumpin':'approach';plan.n=9+Math.floor(rand(0,15));}}
   else if(distance>110){plan.type=r<(spacing?.37:.16)?'retreat':r<.61?'attack':r<.82?'special':'guard';plan.n=8+Math.floor(rand(0,10));}
   else {plan.type=r<(.11+level*.05)?'throw':r<.61?'attack':r<.78?'guard':r<.92?'retreat':'special';plan.n=7+Math.floor(rand(0,8));}
   if(f.meter>=100&&distance<320&&Math.random()<(.12+level*.17)){plan.type='super';plan.n=12;}
@@ -1051,9 +1054,12 @@ function cpuInput(f){
  if(p.type==='retreat')c[retreat]=true;
  if(p.type==='guard'||p.type==='crouchGuard'){c[retreat]=true;if(p.type==='crouchGuard')c.down=true;}
  if(p.type==='guardWait'){if(p.n<=12)c[retreat]=true;else c[approach]=true;}
+ if(p.type==='guardPunish'){if(p.n<=3&&f.aiTick<=0&&f.stun===0){if(distance<160)c.hp=true;else c[approach]=true;}else c[retreat]=true;}
  if(p.type==='jumpin'&&!p.done){c.up=true;c[approach]=true;p.done=true;}
+ if(p.type==='rush'&&!p.done){if(minTti<6)c[retreat]=true;else c[approach]=true;}
+ if(p.type==='attack'&&!p.done&&distance>130)c[approach]=true;
  if(p.type==='dash'&&p.n%4===0)c[approach]=true;
- if(['attack','special','throw','projectile','riser','super'].includes(p.type)&&!p.done&&p.n<=p.fireAt&&f.aiTick<=0){
+ if(['attack','special','throw','projectile','riser','super','rush'].includes(p.type)&&!p.done&&p.n<=p.fireAt&&f.aiTick<=0&&(p.type!=='rush'||(distance<=340&&minTti>=8))&&(p.type!=='attack'||distance<155||p.n<=1)){
   p.done=true;f.aiTick=[34,24,17][level];
   if(p.type==='attack'){
    const normals=distance<115?['lp','mp','lk','mk','hp']:['mk','hk','hp','mp'];
@@ -1062,6 +1068,7 @@ function cpuInput(f){
   }else if(p.type==='throw'){c.lp=true;c.lk=true;}
   else if(p.type==='special'||p.type==='projectile'){c.special=true;}
   else if(p.type==='riser'){c.down=true;c.special=true;}
+  else if(p.type==='rush'){c[retreat]=true;c.special=true;p.n=Math.min(p.n,46);if(spamming)f.rushArmor=true;}
   else if(p.type==='super'){c.sp=true;}
  }
  // Confirmed hits can become real 2- or 3-hit CPU chains at higher difficulty.
@@ -1676,7 +1683,7 @@ function drawFight(){g.save();if(shake>0)g.translate(rand(-shake,shake),rand(-sh
 }
 function drawAtmosphere(tint=.72){drawStage();rect(0,0,W,H,`rgba(15,5,35,${tint})`)}
 function titleScreen(){
- drawAtmosphere(.46);label('v9.19',1219,33,16,'#ecd8fa','right','Arial');
+ drawAtmosphere(.46);label('v9.20',1219,33,16,'#ecd8fa','right','Arial');
  // Four approved detailed character portraits, with native-size source images.
  // Dramatic framed group art, cropped rather than stretched.
  const bg=g.createLinearGradient(0,172,0,630);bg.addColorStop(0,'#35144d');bg.addColorStop(1,'#120826');
@@ -1770,7 +1777,7 @@ function optionScreen(){drawAtmosphere(.8);label('OPTIONS',640,115,66,'#fff0b6')
  label('◀   '+optionValue(i)+'   ▶',977,y,21,'#fff5f8','right','Arial');
  });label('↑ ↓ ITEM  •  ← → CHANGE  •  ESC BACK',640,679,19,'#fff3c3');}
 function creditsScreen(){drawAtmosphere(.83);label('CREDITS',640,113,72,'#ffe5b2');glassPanel(299,195,684,425,'#e6b4f6');
- const lines=['ANGEL CLASH v9.19','2D ARCADE FIGHTING GAME','',
+ const lines=['ANGEL CLASH v9.20','2D ARCADE FIGHTING GAME','',
  'CHARACTER DESIGN — user-supplied original artwork',
  'GAME DESIGN / PROGRAMMING — ANGEL CLASH Project',
  'SPRITE SOURCE — user-supplied visual-development sheet',
