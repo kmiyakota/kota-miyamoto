@@ -32,7 +32,7 @@ jobs:
         run: node angel-clash/tests/audio-smoke.test.cjs
 
   production-smoke:
-    name: Verify Cloudflare Pages published ANGEL CLASH v9.17
+    name: Verify Cloudflare Pages published ANGEL CLASH v9.20
     if: github.event_name == 'push' && github.ref == 'refs/heads/queue'
     needs: source-and-runtime
     runs-on: ubuntu-latest
@@ -45,13 +45,13 @@ jobs:
         run: |
           set -euo pipefail
           url='https://suki-character-kobo.pages.dev/angel-clash/deployment.json'
-          marker='ANGEL-CLASH-V9.17-SUNO-VOCAL-20261109'
+          marker='ANGEL-CLASH-V9.20-ANTI-SPAM-RUSH-20261209'
           for attempt in $(seq 1 24); do
             if curl -fLSsS --max-time 20 --header 'Cache-Control: no-cache' \
               "${url}?verification=${GITHUB_RUN_ID}-${attempt}" \
               -o /tmp/angel-clash-deployment.json 2>/tmp/angel-clash-curl.log \
               && grep -Fq "$marker" /tmp/angel-clash-deployment.json; then
-              echo 'PASS: Cloudflare Pages serves ANGEL CLASH v9.17 publication marker.'
+              echo 'PASS: Cloudflare Pages serves ANGEL CLASH v9.20 publication marker.'
               cat /tmp/angel-clash-deployment.json
               exit 0
             fi
