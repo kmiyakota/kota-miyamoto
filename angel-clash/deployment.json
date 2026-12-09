@@ -1,9 +1,9 @@
 {
   "app": "ANGEL CLASH",
-  "version": "9.19",
-  "deploymentMarker": "ANGEL-CLASH-V9.19-SHOT-TUNING-20261209",
+  "version": "9.20",
+  "deploymentMarker": "ANGEL-CLASH-V9.20-ANTI-SPAM-RUSH-20261209",
   "sourceBranch": "queue",
-  "sourceRevision": "87b3fff10200c23b670734b81f067f709aaf399c",
+  "sourceRevision": "ab42bd3b2710fce24c0b6cfc6d5c371ba1c8d80b",
   "updatedAt": "2026-12-09",
   "highDefinitionCombat": {
     "characters": [
@@ -15,7 +15,7 @@
     "atlas": "1600x1200",
     "posesPerCharacter": 12
   },
-  "status": "v9.19 shot tuning deployed on queue: pulse recovery 32 (Akari 28), CPU anti-projectile reactions with cooldowns, close-range pulse block/punish, spam-aware approach. Title BGM Wix URL still 403, WebAudio fallback remains. Public verification in progress.",
+  "status": "v9.20 anti-spam tuning deployed on queue: CPU rush entry under spam detection, pulse gain 13->7, spam threshold 3/150f. Sim: spammer KO'd 3/9, timeout 1/9, no flawless runs. Title BGM Wix URL still 403, WebAudio fallback remains. Public verification in progress.",
   "fix": {
     "character": "akari",
     "scope": "12 combat poses regenerated from natural-face reference",
