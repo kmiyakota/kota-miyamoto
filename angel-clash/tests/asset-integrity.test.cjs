@@ -99,7 +99,7 @@ test('four original-source alpha drafts are audit-only and never loaded in the g
  assert.ok(!html.includes('c3c31e_b5039ed0b76a41578307da8f56fce88a'));
 });
 test('AKARI uses natural-face 12-pose transparent WebP, no old eye retouch',()=>{
- assert.match(html,/c3c31e_465e674d2bf2438ba00e9073377bfdb9~mv2\.webp/);
+ assert.match(html,/assets\/test\/akari-v3\.webp/);
  assert.doesNotMatch(html,/c3c31e_16cac0b756874f78863a1b0cf7145efe/);
  assert.match(html,/if\(id==='akari'\)\{combatAtlasStats\.akari=/);
  assert.match(html,/replacedByNaturalFaceArtwork:true/);
