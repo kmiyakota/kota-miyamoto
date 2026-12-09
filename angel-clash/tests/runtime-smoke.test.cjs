@@ -26,7 +26,7 @@ function runMock(withHD){
    return (...a)=>{
     if(k!=='drawImage')return;
     stats.drawCalls++;
-    if(a[0]?.url?.includes('c3c31e_465e674d2bf2438ba00e9073377bfdb9'))stats.naturalAkariDrawCalls++;
+    if(a[0]?.url?.includes('akari-v3.webp'))stats.naturalAkariDrawCalls++;
     if(a.slice(1).some(x=>typeof x==='number'&&!Number.isFinite(x)))stats.invalid++;
     // 4×3 current sprite atlases: source frames must be 400px square.
     if(a.length===9&&a[3]===400&&a[4]===400){
@@ -63,9 +63,8 @@ function runMock(withHD){
   set src(v){
    this.url=v;
    // Pretend only the known optional source files are decoded.
-   if(withHD&&v.includes('~mv2.webp')){this.naturalWidth=1600;this.naturalHeight=1200;}
-   if(withHD&&v.includes('c3c31e_465e674d2bf2438ba00e9073377bfdb9')){this.naturalWidth=1600;this.naturalHeight=1200;}
-   else if(withHD&&v.includes('~mv2.png')){this.naturalWidth=1400;this.naturalHeight=1800;}
+   if(withHD&&(v.includes('~mv2.webp')||(v.includes('assets/sprites/')||v.includes('assets/test/')))){this.naturalWidth=1600;this.naturalHeight=1200;}
+   else if(withHD&&(v.includes('~mv2.png')||v.includes('assets/portraits/')||v.includes('-cinematic.webp'))){this.naturalWidth=1400;this.naturalHeight=1800;}
   }
   get src(){return this.url}
   addEventListener(){}
@@ -122,7 +121,7 @@ function runMock(withHD){
   assert.equal(debug.akariBattleArtwork().frameWidth,400);
   assert.equal(debug.akariBattleArtwork().frameHeight,400);
   assert.equal(debug.akariBattleArtwork().postprocess,false);
-  assert.ok(debug.akariBattleArtwork().atlas.includes('c3c31e_465e674d2bf2438ba00e9073377bfdb9'));
+  assert.ok(debug.akariBattleArtwork().atlas.includes('akari-v3.webp'));
   assert.equal(debug.akariIdleEyeRepair().replacedByNaturalFaceArtwork,true);
  }else assert.equal(stats.naturalAkariDrawCalls,0);
  return stats;
