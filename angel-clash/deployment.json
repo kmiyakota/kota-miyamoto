@@ -1,10 +1,10 @@
 {
   "app": "ANGEL CLASH",
-  "version": "9.18",
-  "deploymentMarker": "ANGEL-CLASH-V9.18-PAGES-BUNDLE-20261208",
+  "version": "9.19",
+  "deploymentMarker": "ANGEL-CLASH-V9.19-SHOT-TUNING-20261209",
   "sourceBranch": "queue",
-  "sourceRevision": "d1eac44055008d60455d6798026fdaec9de7d01c",
-  "updatedAt": "2026-12-08",
+  "sourceRevision": "87b3fff10200c23b670734b81f067f709aaf399c",
+  "updatedAt": "2026-12-09",
   "highDefinitionCombat": {
     "characters": [
       "ito",
@@ -15,7 +15,7 @@
     "atlas": "1600x1200",
     "posesPerCharacter": 12
   },
-  "status": "Pages bundle deployed on queue: atlases, stage boards, HD art, battle BGM and 4-person title art served as local assets; title BGM Wix URL returns 403 so WebAudio fallback remains (Producer approved 2026-12-08). Public URL verification in progress.",
+  "status": "v9.19 shot tuning deployed on queue: pulse recovery 32 (Akari 28), CPU anti-projectile reactions with cooldowns, close-range pulse block/punish, spam-aware approach. Title BGM Wix URL still 403, WebAudio fallback remains. Public verification in progress.",
   "fix": {
     "character": "akari",
     "scope": "12 combat poses regenerated from natural-face reference",
