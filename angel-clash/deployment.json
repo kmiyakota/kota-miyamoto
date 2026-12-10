@@ -1,10 +1,10 @@
 {
   "app": "ANGEL CLASH",
-  "version": "9.20",
-  "deploymentMarker": "ANGEL-CLASH-V9.20-ANTI-SPAM-RUSH-20261209",
+  "version": "9.21",
+  "deploymentMarker": "ANGEL-CLASH-V9.21-KILLZONE-FIX-20261210",
   "sourceBranch": "queue",
-  "sourceRevision": "ab42bd3b2710fce24c0b6cfc6d5c371ba1c8d80b",
-  "updatedAt": "2026-12-09",
+  "sourceRevision": "61422e6a5984ba15be7a5224b70439e8bdcbae80",
+  "updatedAt": "2026-12-10",
   "highDefinitionCombat": {
     "characters": [
       "ito",
@@ -15,7 +15,7 @@
     "atlas": "1600x1200",
     "posesPerCharacter": 12
   },
-  "status": "v9.20 anti-spam tuning deployed on queue: CPU rush entry under spam detection, pulse gain 13->7, spam threshold 3/150f. Sim: spammer KO'd 3/9, timeout 1/9, no flawless runs. Title BGM Wix URL still 403, WebAudio fallback remains. Public verification in progress.",
+  "status": "v9.21 kill-zone fix deployed on queue: anti-projectile reaction threshold 18f->8f, guard-punish rush under spam detection (distance <460), baseline retreat-guard <13f, close-range startup reaction <360px. Sim 30 trials: zero flawless KOs; normal play still winnable taking 844-975 damage. Title BGM Wix URL still 403, WebAudio fallback remains. Public verification in progress.",
   "fix": {
     "character": "akari",
     "scope": "12 combat poses regenerated from natural-face reference",
